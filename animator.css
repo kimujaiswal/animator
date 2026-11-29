@@ -247,6 +247,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .game-hint { color: #8a8aca; font-size: 13px; }
 .game-win { color: #8aff9a; font-size: 14px; font-weight: bold; }
+.game-lost { color: #ff5a7a; font-size: 14px; font-weight: bold; }
 .game-canvas-area {
   flex: 1;
   min-height: 0;
