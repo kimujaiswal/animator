@@ -78,64 +78,76 @@ fn branch(p: Point, d: Point, level: Int, depth: Int) -> List(Path) {
   }
 }
 `],d(["starburst",`fn draw(shape_slider: Int) -> List(Path) {
-  let outer = 150 + shape_slider
-  list.append(spokes(0, 8, outer), ring(0, 8, outer))
+  let w = 60 + shape_slider
+  squares(0, 16, w)
 }
 
-fn spokes(i: Int, n: Int, outer: Int) -> List(Path) {
+fn squares(i: Int, n: Int, w: Int) -> List(Path) {
   case i >= n {
     True -> []
-    False -> list.append(spoke(i, outer), spokes(i + 1, n, outer))
+    False -> list.append(square(i, w), squares(i + 1, n, w))
   }
 }
 
-fn spoke(i: Int, outer: Int) -> List(Path) {
-  let d = direction(i)
-  let px = 0 - d.y
-  let py = d.x
-  let p1 = Point(d.x * outer / 3, d.y * outer / 3)
-  let p2 =
-    Point(
-      d.x * outer * 2 / 3 + px * outer / 12,
-      d.y * outer * 2 / 3 + py * outer / 12,
-    )
-  let p3 = Point(d.x * outer, d.y * outer)
-  let t = i * 9
+fn square(i: Int, w: Int) -> List(Path) {
+  let a = rotate(Point(140 - w, 0 - w), i)
+  let b = rotate(Point(140 + w, 0 - w), i)
+  let c = rotate(Point(140 + w, 0 + w), i)
+  let d = rotate(Point(140 - w, 0 + w), i)
+  let t = i * 4
   [
-    Path(Line(Point(0, 0), p1), t, t + 9, 3),
-    Path(Line(p1, p2), t + 3, t + 12, 3),
-    Path(Line(p2, p3), t + 6, t + 15, 3),
+    Path(Line(a, b), t, t + 6, 2),
+    Path(Line(b, c), t + 1, t + 7, 2),
+    Path(Line(c, d), t + 2, t + 8, 2),
+    Path(Line(d, a), t + 3, t + 9, 2),
   ]
 }
 
-fn direction(i: Int) -> Point {
-  case i % 8 {
-    0 -> Point(0, -1)
-    1 -> Point(1, -1)
-    2 -> Point(1, 0)
-    3 -> Point(1, 1)
-    4 -> Point(0, 1)
-    5 -> Point(-1, 1)
-    6 -> Point(-1, 0)
-    _ -> Point(-1, -1)
+fn rotate(p: Point, i: Int) -> Point {
+  let c = cos16(i)
+  let s = sin16(i)
+  Point({ p.x * c - p.y * s } / 1000, { p.x * s + p.y * c } / 1000)
+}
+
+fn cos16(i: Int) -> Int {
+  case i % 16 {
+    0 -> 1000
+    1 -> 924
+    2 -> 707
+    3 -> 383
+    4 -> 0
+    5 -> -383
+    6 -> -707
+    7 -> -924
+    8 -> -1000
+    9 -> -924
+    10 -> -707
+    11 -> -383
+    12 -> 0
+    13 -> 383
+    14 -> 707
+    _ -> 924
   }
 }
 
-fn tip(i: Int, outer: Int) -> Point {
-  let d = direction(i)
-  Point(d.x * outer, d.y * outer)
-}
-
-fn ring(i: Int, n: Int, outer: Int) -> List(Path) {
-  case i >= n {
-    True -> []
-    False -> {
-      let t = 100 + i * 6
-      [
-        Path(Line(tip(i, outer), tip({ i + 1 } % n, outer)), t, t + 10, 2),
-        ..ring(i + 1, n, outer)
-      ]
-    }
+fn sin16(i: Int) -> Int {
+  case i % 16 {
+    0 -> 0
+    1 -> 383
+    2 -> 707
+    3 -> 924
+    4 -> 1000
+    5 -> 924
+    6 -> 707
+    7 -> 383
+    8 -> 0
+    9 -> -383
+    10 -> -707
+    11 -> -924
+    12 -> -1000
+    13 -> -924
+    14 -> -707
+    _ -> -383
   }
 }
 `],w)))));var Ao=[],qx=0,wl=0,vr=0,kl=0,Lo="playing",U$=null,q$=null,gc=!1,yc=!1,bl=null,V$=0,Jt=null,We=null;function Vx(){Lo==="playing"&&vr<=0&&(kl=650)}function Gx(e){(e.key===" "||e.key==="ArrowUp"||e.code==="Space")&&(Vx(),e.preventDefault())}function Ub(){Vx()}function G$(e,t,n){Ao=[];for(let s of e)Ao.push({x:s.x,height:s.height});qx=(Ao.length>0?Math.max(...Ao.map(s=>s.x)):0)+400,wl=0,vr=0,kl=0,Lo="playing",U$=t,q$=n,gc||(gc=!0,window.addEventListener("keydown",Gx)),yc||(yc=!0,V$=performance.now(),bl=requestAnimationFrame(Wx))}function W$(){yc=!1,bl!==null&&cancelAnimationFrame(bl),bl=null,gc&&(gc=!1,window.removeEventListener("keydown",Gx)),Jt=null,We=null}function Wx(e){if(!yc)return;let t=Math.min((e-V$)/1e3,.05);V$=e,Lo==="playing"&&qb(t),Wb(),bl=requestAnimationFrame(Wx)}function qb(e){wl+=260*e,kl-=1e3*e,vr+=kl*e,vr<=0&&(vr=0,kl=0);for(let t of Ao){let n=t.x-wl;if(Math.abs(n- -300)<80/2&&vr<t.height-6){Lo="lost",q$&&q$();return}}wl>=qx&&(Lo="won",U$&&U$())}function Vb(){let e=window.devicePixelRatio||1,t=Math.round(Jt.clientWidth*e),n=Math.round(Jt.clientHeight*e);t>0&&n>0&&(Jt.width!==t||Jt.height!==n)&&(Jt.width=t,Jt.height=n)}function Gb(){let e=document.getElementById("geometry-canvas");return e?(e!==Jt&&(Jt=e,We=Jt.getContext("2d"),Jt.addEventListener("pointerdown",Ub)),!0):!1}function Wb(){if(!Gb())return;Vb();let e=Jt.width,t=Jt.height;We.setTransform(1,0,0,1,0,0),We.clearRect(0,0,e,t),We.setTransform(e/1e3,0,0,t/1e3,e/2,t/2),We.lineCap="round",We.lineJoin="round",We.strokeStyle="#3a5a9a",We.lineWidth=4,We.beginPath(),We.moveTo(-500,300),We.lineTo(500,300),We.stroke(),We.fillStyle="#ff5a7a";for(let s of Ao){let r=s.x-wl;r<-560||r>560||(We.beginPath(),We.moveTo(r-30,300),We.lineTo(r,300-s.height),We.lineTo(r+30,300),We.closePath(),We.fill())}let n=300-56/2-vr;We.save(),We.translate(-300,n),vr>0&&We.rotate(Math.min(vr,200)/200*.6),We.fillStyle=Lo==="lost"?"#ff5a7a":"#ffe14d",We.fillRect(-56/2,-56/2,56,56),We.restore()}var H$=class extends h{constructor(t,n){super(),this.x=t,this.height=n}};var Hb=320,zb=300,Yb=170,Kb=40;function Xb(e){let t=e.shape,n=t.start,s=t.end,r=s.x-n.x,o=s.y-n.y,i=Cu(r*r+o*o);return i instanceof p?i[0]:0}function Hx(e){return ha(e,(t,n)=>{let s=gm(Xb(t)/3,Kb,Yb),r=zb+n*Hb;return new H$(r,s)})}var wn=null,se=null,Tl=[],vl={x:0,y:0},gl={x:0,y:0},kn={x:0,y:0},Oo=[],Ms=new Set,Tc=3,As=0,El="playing",Y$=null,K$=null,zx=0,X$=0,vc=!1,yl=null,Ec=!1,Zb=["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];function Yx(e){Zb.includes(e.key)&&(Ms.add(e.key),e.preventDefault())}function Kx(e){Ms.delete(e.key)}function J$(e,t,n,s,r,o){Tl=[];for(let i of e)Tl.push({ax:i.start.x,ay:i.start.y,bx:i.end.x,by:i.end.y});gl={x:t.x,y:t.y},vl={x:n.x,y:n.y},kn={x:gl.x,y:gl.y},Oo=[];for(let i of s)Oo.push({x:i.x,y:i.y,homeX:i.x,homeY:i.y});Ms.clear(),Tc=3,As=0,El="playing",Y$=r,K$=o,zx=performance.now(),Ec||(Ec=!0,window.addEventListener("keydown",Yx),window.addEventListener("keyup",Kx)),vc||(vc=!0,X$=performance.now(),yl=requestAnimationFrame(Xx))}function Z$(){vc=!1,yl!==null&&cancelAnimationFrame(yl),yl=null,Ec&&(Ec=!1,window.removeEventListener("keydown",Yx),window.removeEventListener("keyup",Kx)),wn=null,se=null}function Xx(e){if(!vc)return;let t=Math.min((e-X$)/1e3,.05);X$=e,El==="playing"&&Qb(t),og(),yl=requestAnimationFrame(Xx)}function Qb(e){As>0&&(As-=e);let t=0,n=0;Ms.has("ArrowUp")&&(n-=1),Ms.has("ArrowDown")&&(n+=1),Ms.has("ArrowLeft")&&(t-=1),Ms.has("ArrowRight")&&(t+=1),t!==0&&n!==0&&(t*=Math.SQRT1_2,n*=Math.SQRT1_2),Jx(kn,t*230*e,n*230*e);for(let o of Oo)tg(o,e);let s=kn.x-vl.x,r=kn.y-vl.y;if(s*s+r*r<=22*22){El="won";let o=((performance.now()-zx)/1e3).toFixed(1);Y$&&Y$(`${o}s`);return}if(As<=0)for(let o of Oo){let i=kn.x-o.x,f=kn.y-o.y;if(i*i+f*f<=24*24){eg();return}}}function eg(){if(Tc-=1,Tc<=0){El="lost",K$&&K$();return}kn.x=gl.x,kn.y=gl.y;for(let e of Oo)e.x=e.homeX,e.y=e.homeY;As=1.5}function tg(e,t){let n=kn.x-e.x,s=kn.y-e.y,r=Math.sqrt(n*n+s*s);r<1||(n/=r,s/=r,Jx(e,n*150*t,s*150*t))}function Jx(e,t,n){if(!(t===0&&n===0)){if(z$(e.x+t,e.y+n)){e.x+=t,e.y+=n;return}if(t!==0&&z$(e.x+t,e.y)){e.x+=t;return}n!==0&&z$(e.x,e.y+n)&&(e.y+=n)}}function z$(e,t){for(let n of Tl)if(ng(e,t,n.ax,n.ay,n.bx,n.by)<=34)return!0;return!1}function ng(e,t,n,s,r,o){let i=r-n,f=o-s,a=i*i+f*f,u=a>0?((e-n)*i+(t-s)*f)/a:0;u=Math.max(0,Math.min(1,u));let l=n+u*i,c=s+u*f,$=e-l,m=t-c;return Math.sqrt($*$+m*m)}function rg(){let e=window.devicePixelRatio||1,t=Math.round(wn.clientWidth*e),n=Math.round(wn.clientHeight*e);t>0&&n>0&&(wn.width!==t||wn.height!==n)&&(wn.width=t,wn.height=n)}function sg(){let e=document.getElementById("game-canvas");return e?(e!==wn&&(wn=e,se=wn.getContext("2d")),!0):!1}function og(){if(!sg())return;rg();let e=wn.width,t=wn.height;se.setTransform(1,0,0,1,0,0),se.clearRect(0,0,e,t),se.setTransform(e/1e3,0,0,t/1e3,e/2,t/2),se.lineCap="round",se.lineJoin="round",se.strokeStyle="#1c2a4a",se.lineWidth=34*2;for(let n of Tl)se.beginPath(),se.moveTo(n.ax,n.ay),se.lineTo(n.bx,n.by),se.stroke();se.strokeStyle="#3a5a9a",se.lineWidth=3;for(let n of Tl)se.beginPath(),se.moveTo(n.ax,n.ay),se.lineTo(n.bx,n.by),se.stroke();se.fillStyle=El==="won"?"#8aff9a":"#ffd36e",se.beginPath(),se.arc(vl.x,vl.y,22,0,Math.PI*2),se.fill();for(let n of Oo)se.fillStyle="#ff5a7a",se.beginPath(),se.arc(n.x,n.y,12,0,Math.PI*2),se.fill();(As<=0||Math.floor(As*8)%2===0)&&(se.fillStyle="#ffe14d",se.beginPath(),se.arc(kn.x,kn.y,12,0,Math.PI*2),se.fill()),ig(e)}function ig(e){se.setTransform(1,0,0,1,0,0);let t=Math.max(4,e*.012);for(let n=0;n<Tc;n++)se.fillStyle="#ffe14d",se.beginPath(),se.arc(16+n*(t*2+8)+t,16+t,t,0,Math.PI*2),se.fill()}var Q$=class extends h{constructor(t,n,s){super(),this.start=t,this.end=n,this.thickness=s}};function Qx(e){return qe(e,t=>{let n=t.shape,s=n.start,r=n.end;return new Q$(s,r,t.thickness)})}function e_(e){return e instanceof _?new Mo(0,0):e.head.start}function Zx(e,t){let n=e.x-t.x,s=e.y-t.y;return n*n+s*s}function t_(e,t){let n=_a(e,s=>d(s.start,d(s.end,w)));return uo(n,(s,r)=>Lu(Zx(r,t),Zx(s,t)))}function n_(e,t){let n=t_(e,t);return n instanceof _?t:n.head}function r_(e,t){let n=t_(e,t);if(n instanceof _)return n;{let s=n.tail;return Zd(s,3)}}function s_(e){let t="",n=e;for(;n.tail;)t!==""&&(t+="|"),t+=ag(n.head),n=n.tail;return new RegExp(t)}function Cc(e,t){let n=t.match(e);if(!n)return[t,""];let s=n.index;return[t.slice(0,s),t.slice(s)]}function ag(e){return e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}function o_(e){let n=ls(e,s=>s!=="");return s_(n)}function _t(e,t,n){return e.slice(t,t+n)}function i_(e){return e.slice(1)}function Cl(e){return e.length}var B=class extends h{constructor(t){super(),this[0]=t}};var z=class extends h{constructor(t){super(),this[0]=t}};var it=class extends h{constructor(t){super(),this[0]=t}};var ue=class extends h{constructor(t){super(),this[0]=t}};var Pt=class extends h{constructor(t){super(),this[0]=t}};var bn=class extends h{constructor(t){super(),this[0]=t}};var Sl=class extends h{constructor(t){super(),this[0]=t}};var Pl=class extends h{constructor(t){super(),this[0]=t}};var Ml=class extends h{constructor(t){super(),this[0]=t}};var wt=class extends h{},xe=new wt;var Wr=class extends h{},_e=new Wr;var Sc=class extends h{},we=new Sc;var Jn=class extends h{},ke=new Jn;var Ls=class extends h{},be=new Ls;var Pc=class extends h{},ge=new Pc;var Mc=class extends h{},ye=new Mc;var Zn=class extends h{},Te=new Zn;var Ac=class extends h{},ve=new Ac;var Zt=class extends h{},Ee=new Zt;var Io=class extends h{},Ce=new Io;var Lc=class extends h{},Se=new Lc;var Do=class extends h{},Pe=new Do;var Os=class extends h{},Me=new Os;var Oc=class extends h{},Ae=new Oc;var Bo=class extends h{},Le=new Bo;var Qn=class extends h{},Oe=new Qn;var Ro=class extends h{},Ie=new Ro;var Ic=class extends h{},De=new Ic;var er=class extends h{},Be=new er;var Er=class extends h{},Re=new Er;var Is=class extends h{},Fe=new Is;var et=class extends h{},Ol=new et;var j=class extends h{},kt=new j;var Qt=class extends h{},Il=new Qt;var $t=class extends h{},Fc=new $t;var On=class extends h{},l_=new On;var pt=class extends h{},tn=new pt;var Fo=class extends h{},a_=new Fo;var gn=class extends h{},ep=new gn;var No=class extends h{},c_=new No;var Ds=class extends h{},u_=new Ds;var jo=class extends h{},f_=new jo;var Uo=class extends h{},$_=new Uo;var qo=class extends h{},p_=new qo;var Vo=class extends h{},d_=new Vo;var Go=class extends h{},m_=new Go;var Wo=class extends h{},h_=new Wo;var Ho=class extends h{},x_=new Ho;var zo=class extends h{},__=new zo;var Yo=class extends h{},w_=new Yo;var Ko=class extends h{},k_=new Ko;var Xo=class extends h{},b_=new Xo;var Jo=class extends h{},g_=new Jo;var Zo=class extends h{},y_=new Zo;var In=class extends h{},T_=new In;var Bs=class extends h{},v_=new Bs;var en=class extends h{},E_=new en;var N=class extends h{},ai=new N;var Dn=class extends h{},C_=new Dn;var tr=class extends h{},S_=new tr;var Qo=class extends h{},Dl=new Qo;var ei=class extends h{},P_=new ei;var ti=class extends h{},M_=new ti;var Dc=class extends h{},Nc=new Dc;var ni=class extends h{},A_=new ni;var ri=class extends h{},L_=new ri;var Bn=class extends h{},O_=new Bn;var Bc=class extends h{},Cr=new Bc;var si=class extends h{},I_=new si;var nr=class extends h{},nn=new nr;var dt=class extends h{},tp=new dt;var oi=class extends h{},jc=new oi;var ii=class extends h{},Bl=new ii;var li=class extends h{},D_=new li;var Al=class extends h{constructor(t){super(),this[0]=t}};var Ll=class extends h{constructor(t){super(),this[0]=t}};var Rc=class extends h{constructor(t){super(),this[0]=t}};function Rl(e){return e instanceof B||e instanceof z?e[0]:e instanceof it?"_"+e[0]:e instanceof ue||e instanceof Pt?e[0]:e instanceof bn?'"'+e[0]+'"':e instanceof Sl?"///"+e[0]:e instanceof Pl?"//"+e[0]:e instanceof Ml?"////"+e[0]:e instanceof wt?"as":e instanceof Wr?"assert":e instanceof Sc?"auto":e instanceof Jn?"case":e instanceof Ls?"const":e instanceof Pc?"delegate":e instanceof Mc?"derive":e instanceof Zn?"echo":e instanceof Ac?"else":e instanceof Zt?"fn":e instanceof Io?"if":e instanceof Lc?"implement":e instanceof Do?"import":e instanceof Os?"let":e instanceof Oc?"macro":e instanceof Bo?"opaque":e instanceof Qn?"panic":e instanceof Ro?"pub":e instanceof Ic?"test":e instanceof er?"todo":e instanceof Er?"type":e instanceof Is?"use":e instanceof et?"(":e instanceof j?")":e instanceof Qt?"{":e instanceof $t?"}":e instanceof On?"[":e instanceof pt?"]":e instanceof Fo?"+":e instanceof gn?"-":e instanceof No?"*":e instanceof Ds?"/":e instanceof jo?"<":e instanceof Uo?">":e instanceof qo?"<=":e instanceof Vo?">=":e instanceof Go?"%":e instanceof Wo?"+.":e instanceof Ho?"-.":e instanceof zo?"*.":e instanceof Yo?"/.":e instanceof Ko?"<.":e instanceof Xo?">.":e instanceof Jo?"<=.":e instanceof Zo?">=.":e instanceof In?"<>":e instanceof Bs?"@":e instanceof en?":":e instanceof N?",":e instanceof Dn?"#":e instanceof tr?"!":e instanceof Qo?"=":e instanceof ei?"==":e instanceof ti?"!=":e instanceof Dc?"|":e instanceof ni?"||":e instanceof ri?"&&":e instanceof Bn?"<<":e instanceof Bc?">>":e instanceof si?"|>":e instanceof nr?".":e instanceof dt?"..":e instanceof oi?"<-":e instanceof ii?"->":e instanceof li?"":e instanceof Al?e[0]:e instanceof Ll?'"'+e[0]:e[0]}var R=class extends h{constructor(t,n,s,r,o,i,f){super(),this.original_source=t,this.source=n,this.byte_offset=s,this.preserve_whitespace=r,this.preserve_comments=o,this.mode=i,this.newlines=f}},qc=class extends h{},ci=new qc,Vc=class extends h{},Sr=new Vc,Gc=class extends h{},rr=new Gc,Wc=class extends h{},He=new Wc,sp=class extends h{},sr=new sp,D=class extends h{constructor(t){super(),this.byte_offset=t}};var Hc=class extends h{},ug=new Hc,zc=class extends h{},fg=new zc,op=class extends h{},$g=new op,Rs=class extends h{},mt=new Rs,Fs=class extends h{},pg=new Fs,ip=class extends h{},R_=new ip;function j_(e){return new R(e,e,0,!0,!0,ci,o_(d(`\r
